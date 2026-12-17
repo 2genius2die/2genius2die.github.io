@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; margin: 0; padding: 12px; font-size: 16px; color: #222; }
+    .card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); max-width: 560px; margin: 0 auto 16px; }
+    h1 { font-size: 20px; margin: 0 0 16px; color: #1a73e8; }
+    h3 { font-size: 14px; color: #666; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; font-weight: 500; }
+    label.required::after { content: " *"; color: #c5221f; }
+    input, select, textarea { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 12px; background: white; font-family: inherit; }
+    textarea { resize: vertical; min-height: 70px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1a73e8; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .layers-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .layer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .layer-check { display: flex; align-items: center; padding: 10px; background: #f9f9f9; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 400; color: #222; }
+    .layer-check input { width: 22px; height: 22px; margin: 0 10px 0 0; flex-shrink: 0; }
+    button { width: 100%; padding: 14px; font-size: 17px; font-weight: 600; background: #1a73e8; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; }
+    button:active { background: #1558b0; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    button.secondary { background: #fff; color: #1a73e8; border: 2px solid #1a73e8; margin-top: 4px; }
+    button.logout { width: auto; padding: 8px 14px; font-size: 14px; background: #fce8e6; color: #c5221f; margin: 0; }
+    button.my-salary-btn { width: auto; padding: 8px 14px; font-size: 14px; background: #e8f0fe; color: #1a73e8; margin: 0; }
+    button.sample-btn { width: auto; padding: 8px 14px; font-size: 14px; background: #f3e8fd; color: #6a1b9a; margin: 0; }
+    button.report-btn { width: auto; padding: 8px 14px; font-size: 14px; background: #d4edda; color: #155724; margin: 0; }
+
+    .order-block { background: #f0f4f8; border: 2px solid #1a73e8; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+    .order-header { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .order-header label { margin: 0; flex-shrink: 0; font-weight: 600; }
+    .order-header input { flex: 1; margin: 0; }
+    .order-header .remove-order { background: #fce8e6; color: #c5221f; border: none; padding: 8px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; width: auto; margin: 0; }
+    .positions-in-order { display: flex; flex-direction: column; gap: 8px; }
+
+    .position-block { background: #fafbfc; border: 1px solid #e6e9ee; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .position-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .position-header h4 { margin: 0; font-size: 15px; color: #1a73e8; }
+    .position-header .remove { background: #fce8e6; color: #c5221f; border: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; cursor: pointer; width: auto; margin: 0; }
+
+    .user-name-box { background: #e8f0fe; padding: 12px; border-radius: 8px; margin-bottom: 12px; color: #1a73e8; font-weight: 600; }
+    .partner-block { background: #fff3cd; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    .preview { background: #e8f0fe; padding: 14px; border-radius: 8px; margin: 12px 0; font-size: 14px; display: none; }
+    .preview .line { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 12px; }
+    .preview .position-header { font-weight: bold; color: #1a73e8; margin-top: 10px; margin-bottom: 4px; border-top: 1px solid #c5d9f1; padding-top: 8px; }
+    .preview .position-header:first-child { margin-top: 0; border-top: none; padding-top: 0; }
+    .preview .tz-line { font-size: 12px; color: #555; margin-bottom: 6px; padding: 6px 8px; background: #f0f4f8; border-radius: 6px; }
+    .preview .person-line { border-top: 1px dashed #999; padding-top: 8px; margin-top: 8px; color: #555; }
+    .preview .helper-line { border-top: 1px dashed #999; padding-top: 8px; margin-top: 8px; color: #555; }
+    .message { padding: 12px; border-radius: 8px; margin: 12px 0; display: none; white-space: pre-wrap; word-break: break-word; }
+    .message.success { background: #e6f4ea; color: #137333; display: block; }
+    .message.error { background: #fce8e6; color: #c5221f; display: block; border: 1px solid #c5221f; }
+    .message.info { background: #e8f0fe; color: #1a73e8; display: block; border: 1px solid #1a73e8; }
+    .hidden { display: none !important; }
+    .role-select { font-weight: bold; border: 2px solid #1a73e8; }
+    .user-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .user-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .menu-wrap { position: relative; display: inline-block; }
+    .menu-btn { width: auto; padding: 8px 14px; font-size: 14px; background: #f0f2f5; color: #222; margin: 0; border-radius: 8px; cursor: pointer; border: none; font-weight: 600; }
+    .menu-btn:hover { background: #e8f0fe; color: #1a73e8; }
+    .menu-dropdown { position: absolute; right: 0; top: calc(100% + 4px); background: white; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 180px; z-index: 100; }
+    .menu-dropdown button { width: 100%; text-align: left; margin: 0; padding: 10px 12px; font-size: 14px; border-radius: 6px; background: transparent; color: #222; border: none; cursor: pointer; }
+    .menu-dropdown button:hover { background: #f0f2f5; }
+    .menu-dropdown .logout { background: #fce8e6; color: #c5221f; }
+    .menu-dropdown .logout:hover { background: #fadbd8; }
+    .menu-dropdown .report-btn { background: #d4edda; color: #155724; }
+    .menu-dropdown .report-btn:hover { background: #c3e6cb; }
+    .menu-dropdown .sample-btn { background: #f3e8fd; color: #6a1b9a; }
+    .menu-dropdown .sample-btn:hover { background: #e8d5f7; }
+    .menu-dropdown .my-salary-btn { background: #e8f0fe; color: #1a73e8; }
+    .menu-dropdown .my-salary-btn:hover { background: #d2e3fc; }
+    .company-logo { height: 40px; width: auto; max-width: 140px; object-fit: contain; flex-shrink: 0; }
+
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: none; align-items: flex-start; justify-content: center; padding: 12px; overflow-y: auto; }
+    .modal-overlay.show { display: flex; }
+    .modal-content { background: white; border-radius: 12px; padding: 16px; max-width: 1000px; width: 100%; margin: 12px auto; box-shadow: 0 4px 24px rgba(0,0,0,0.2); position: relative; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #eee; }
+    .modal-header h2 { margin: 0; font-size: 20px; color: #1a73e8; }
+    .modal-close { background: transparent; border: none; font-size: 28px; color: #666; cursor: pointer; padding: 0 8px; line-height: 1; width: auto; margin: 0; }
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-tabs button { flex: 1; padding: 10px; font-size: 14px; font-weight: 600; background: #f0f2f5; color: #666; border: 2px solid transparent; border-radius: 8px; cursor: pointer; margin: 0; }
+    .mode-tabs button.active { background: #e8f0fe; color: #1a73e8; border-color: #1a73e8; }
+    .filter-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-row > div { flex: 1; min-width: 140px; }
+    .filter-row button { margin-top: 0; width: auto; padding: 12px 20px; }
+    .salary-table-wrap { overflow: auto; border-radius: 8px; border: 1px solid #e6e9ee; max-height: 60vh; touch-action: none; position: relative; -webkit-overflow-scrolling: touch; }
+    .salary-table { width: 100%; min-width: 850px; border-collapse: collapse; font-size: 13px; }
+    .salary-table thead th { background: #f0f4f8; color: #444; font-size: 11px; text-transform: uppercase; padding: 10px 8px; text-align: left; border-bottom: 2px solid #d0d7de; position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+    .salary-table tbody td { padding: 8px; border-bottom: 1px solid #eee; white-space: nowrap; }
+    .salary-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .salary-table .sum { font-weight: 600; color: #1a73e8; }
+    .salary-zoom-target { display: inline-block; min-width: 100%; }
+    .salary-summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #e8f0fe; border-radius: 8px; margin-top: 12px; font-weight: bold; color: #1a73e8; font-size: 17px; }
+    .salary-empty { text-align: center; padding: 32px; color: #999; font-style: italic; }
+    .salary-empty.error { color: #c5221f; font-style: normal; }
+    .summary-header { padding: 12px; background: #e8f0fe; border-radius: 8px; margin-bottom: 12px; }
+    .summary-header .name { font-size: 18px; font-weight: bold; color: #1a73e8; }
+    .summary-header .week { font-size: 13px; color: #555; margin-top: 4px; }
+
+    .login-container { max-width: 400px; margin: 40px auto; }
+    .login-container h1 { text-align: center; }
+    .tabs { display: flex; margin-bottom: 16px; border-bottom: 2px solid #eee; }
+    .tabs button { flex: 1; padding: 10px; font-size: 15px; font-weight: 600; background: transparent; color: #666; border: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+    .tabs button.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+
+    .qty-radio-group { display: flex; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+    .qty-radio-group label { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: #f9f9f9; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .qty-radio-group input { width: 18px; height: 18px; margin: 0; }
+
+    @media (max-width: 500px) {
+      .company-logo { height: 32px; max-width: 100px; }
+    }
+    @media (max-width: 600px) { .filter-row > div { min-width: 100%; } .modal-content { padding: 12px; } }
+
+    @media (max-width: 500px) {
+      .order-header { flex-wrap: wrap; }
+      .order-header label.required { order: 1; flex: 1 1 100%; }
+      .order-header input.order-number { order: 2; flex: 1 1 100%; min-width: 0; }
+      .order-header .full-order-check { order: 3; flex: 0 0 auto; }
+      .order-header .full-order-check span { flex: 0 0 auto; }
+      .order-header .remove-order { order: 4; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen" class="hidden">
+    <div class="card login-container">
+      <h1 id="title">Вход</h1>
+      <div class="tabs">
+        <button id="tabLogin" class="active" onclick="switchTab('login')">Вход</button>
+        <button id="tabRegister" onclick="switchTab('register')">Регистрация</button>
+      </div>
+      <div id="formLogin">
+        <label>Логин</label>
+        <input type="text" id="loginLogin">
+        <label>Пароль</label>
+        <input type="password" id="loginPassword">
+        <div class="message" id="msgLogin"></div>
+        <button id="btnLogin" onclick="doLogin()">Войти</button>
+      </div>
+      <div id="formRegister" class="hidden">
+        <label>Логин</label>
+        <input type="text" id="regLogin">
+        <label>Фамилия И.О.</label>
+        <input type="text" id="regName">
+        <label>Пароль (мин. 6 символов)</label>
+        <input type="password" id="regPassword">
+        <label>Повторите пароль</label>
+        <input type="password" id="regPassword2">
+        <div class="message" id="msgRegister"></div>
+        <button id="btnRegister" onclick="doRegister()">Зарегистрироваться</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <div class="card" style="padding:12px;margin-bottom:8px">
+      <div class="user-bar">
+        <div class="user-bar-left">
+          <img src="<?!= include('Logo')?>" alt="Логотип" class="company-logo">
+          <div>
+            <b id="headerUserName"></b><br><small style="color:#666" id="headerUserRole"></small>
+          </div>
+        </div>
+        <div class="user-bar-actions">
+          <div class="menu-wrap">
+            <button class="menu-btn" onclick="toggleMenu(event)">☰ Меню</button>
+            <div class="menu-dropdown hidden" id="mainMenu">
+              <button class="report-btn hidden" id="btnReport" onclick="openReportModal(); closeMenu()">📊 Отчёты</button>
+              <button class="sample-btn hidden" onclick="openSampleModal(); closeMenu()">🧪 Образец</button>
+              <button class="my-salary-btn" onclick="openSalaryModal(); closeMenu()">💰 Моя ЗП</button>
+              <button class="my-salary-btn" onclick="openM2StatsModal(); closeMenu()">📊 Статистика м²</button>
+              <button class="logout" onclick="doLogout(); closeMenu()">🚪 Выйти</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>Карточка работы</h1>
+
+      <label class="required">Роль</label>
+      <select id="role" onchange="onRoleChange()" class="role-select">
+        <option value="Маляр/ручная">Маляр / ручная окраска</option>
+        <option value="Маляр/камера">Маляр / камера</option>
+        <option value="Упаковщик">Упаковщик</option>
+      </select>
+
+      <div id="painterOverrideBlock" class="hidden">
+        <label class="required">Сотрудник (за кого вводим)</label>
+        <select id="painterOverride"></select>
+      </div>
+      <div id="userNameBox" class="user-name-box"></div>
+
+      <div class="row">
+        <div style="grid-column: 1 / -1;"><label class="required">Дата</label><input type="date" id="date"></div>
+      </div>
+
+      <div id="blockPartner" class="partner-block hidden">
+        <label style="display:flex;align-items:center;gap:8px;margin:0">
+          <input type="checkbox" id="hasPartner" style="width:22px;height:22px;margin:0" onchange="onPartnerChange()">
+          <span style="font-size:15px;font-weight:600">Работаю с напарником</span>
+        </label>
+        <select id="partnerName" class="hidden" style="margin-top:8px;margin-bottom:0"></select>
+      </div>
+
+      <div id="blockCamera" class="hidden">
+        <h3>Помощники <span style="color:#c5221f">*</span></h3>
+        <label>Помощник 1</label>
+        <select id="helper1"><option value="">— нет —</option></select>
+        <label>Помощник 2</label>
+        <select id="helper2"><option value="">— нет —</option></select>
+      </div>
+
+      <div id="blockPacker" class="hidden">
+        <div id="packerSelfInfo" class="user-name-box hidden" style="margin-bottom:12px"></div>
+        <label>Тип упаковки</label>
+        <select id="packerMode" onchange="onPackerModeChange()">
+          <option value="normal">Обычная упаковка</option>
+          <option value="machine">Упаковочный станок</option>
+        </select>
+
+        <div id="packersContainer">
+          <label class="required">Упаковщики</label>
+        </div>
+        <button type="button" id="btnAddPacker" class="secondary hidden" onclick="addPackerField()">+ Добавить упаковщика</button>
+      </div>
+
+      <div id="ordersContainer"></div>
+      <button type="button" id="btnAddOrder" class="secondary" onclick="addOrder()">+ Добавить заказ</button>
+
+      <label style="margin-top:16px">Комментарий</label>
+      <textarea id="note"></textarea>
+
+      <button type="button" id="btnCalc" onclick="doCalc()">Рассчитать</button>
+      <div class="preview" id="preview"></div>
+      <button type="button" id="btnSave" onclick="doSave()">Сохранить всё</button>
+      <div class="message" id="message"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="salaryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>💰 Моя зарплата</h2>
+        <button class="modal-close" onclick="closeSalaryModal()">×</button>
+      </div>
+      <div class="mode-tabs">
+        <button id="tabWeek" class="active" onclick="switchMode('week')">По неделе</button>
+        <button id="tabDay" onclick="switchMode('day')">За день</button>
+        <button id="tabRange" onclick="switchMode('range')">По датам</button>
+      </div>
+      <div id="filterWeek">
+        <div class="filter-row">
+          <div id="salaryPainterWeekBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="salaryPainter"></select>
+          </div>
+          <div><label>Неделя</label><select id="weekSelect"></select></div>
+          <button onclick="loadSalary('week')">Показать</button>
+        </div>
+      </div>
+      <div id="filterDay" class="hidden">
+        <div class="filter-row">
+          <div id="salaryPainterDayBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="salaryPainterDay"></select>
+          </div>
+          <div><label>Дата</label><input type="date" id="singleDate"></div>
+          <button onclick="loadSalary('day')">Показать</button>
+        </div>
+      </div>
+      <div id="filterRange" class="hidden">
+        <div class="filter-row">
+          <div id="salaryPainterRangeBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="salaryPainterRange"></select>
+          </div>
+          <div><label>С</label><input type="date" id="dateFrom"></div>
+          <div><label>По</label><input type="date" id="dateTo"></div>
+          <button onclick="loadSalary('range')">Показать</button>
+        </div>
+      </div>
+      <div id="salaryResult"><div class="salary-empty">Выберите период</div></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="sampleModal">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2>Образец по заказу</h2>
+        <button class="modal-close" onclick="closeSampleModal()">×</button>
+      </div>
+      <div class="filter-row">
+        <div style="flex: 1;">
+          <label>Номер заказа</label>
+          <input type="text" id="sampleOrderInput" placeholder="51,4460">
+        </div>
+        <button onclick="checkSample()">Проверить</button>
+      </div>
+      <div id="sampleResult"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="reportModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📊 Отчёт по сотруднику</h2>
+        <div style="display:flex;gap:8px">
+          <button class="secondary" onclick="printReport()" style="width:auto;padding:8px 14px;font-size:14px">🖨️ Распечатать</button>
+          <button class="modal-close" onclick="closeReportModal()">×</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div>
+          <label>Сотрудник</label>
+          <select id="reportPainter"></select>
+        </div>
+        <div>
+          <label>Неделя</label>
+          <select id="reportWeek"></select>
+        </div>
+        <button onclick="loadReportSummary()">Показать</button>
+      </div>
+      <div id="reportResult"><div class="salary-empty">Выберите сотрудника и неделю</div></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="m2StatsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📊 Статистика м²</h2>
+        <button class="modal-close" onclick="closeM2StatsModal()">×</button>
+      </div>
+      <div class="mode-tabs">
+        <button id="m2TabWeek" class="active" onclick="switchM2Mode('week')">По неделе</button>
+        <button id="m2TabRange" onclick="switchM2Mode('range')">По датам</button>
+        <button id="m2TabAll" onclick="switchM2Mode('all')">За всё время</button>
+      </div>
+      <div id="m2FilterWeek">
+        <div class="filter-row">
+          <div id="m2PainterWeekBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="m2Painter"></select>
+          </div>
+          <div><label>Неделя</label><select id="m2WeekSelect"></select></div>
+          <button onclick="loadM2Stats('week')">Показать</button>
+        </div>
+      </div>
+      <div id="m2FilterRange" class="hidden">
+        <div class="filter-row">
+          <div id="m2PainterRangeBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="m2PainterRange"></select>
+          </div>
+          <div><label>С</label><input type="date" id="m2DateFrom"></div>
+          <div><label>По</label><input type="date" id="m2DateTo"></div>
+          <button onclick="loadM2Stats('range')">Показать</button>
+        </div>
+      </div>
+      <div id="m2FilterAll" class="hidden">
+        <div class="filter-row">
+          <div id="m2PainterAllBlock" class="hidden">
+            <label>Сотрудник</label>
+            <select id="m2PainterAll"></select>
+          </div>
+          <button onclick="loadM2Stats('all')">Показать</button>
+        </div>
+      </div>
+      <div id="m2StatsResult"><div class="salary-empty">Выберите период</div></div>
+    </div>
+  </div>
+
+  <script>
+    let TOKEN = localStorage.getItem('sessionToken');
+    let formConfig = {};
+    let orderCounter = 0;
+    let lastReportHtml = '';
+    let CURRENT_USER_NAME = '';
+    let IS_BRIGADIER = false;
+
+    const TODAY = new Date();
+    const TODAY_STR = (function(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    })(TODAY);
+
+    window.onload = function() {
+      if (!TOKEN) {
+        showLogin();
+      } else {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            if (data.error) {
+              localStorage.removeItem('sessionToken');
+              showLogin();
+              showLoginMsg('msgLogin', data.error, 'error');
+            } else {
+              CURRENT_USER_NAME = data.currentUserName;
+              IS_BRIGADIER = data.isBrigadier;
+              showApp(data);
+            }
+          })
+          .getFormData(TOKEN);
+      }
+    };
+
+    function showLogin() {
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+    }
+
+    function showApp(data) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+
+      document.getElementById('headerUserName').textContent = shortenFio(data.currentUserName);
+      document.getElementById('headerUserRole').textContent = data.currentUserRole || '';
+
+      if (data.isBrigadier) {
+        document.getElementById('btnReport').classList.remove('hidden');
+        document.getElementById('painterOverrideBlock').classList.remove('hidden');
+        document.getElementById('userNameBox').classList.add('hidden');
+        document.getElementById('salaryPainterWeekBlock').classList.remove('hidden');
+        document.getElementById('salaryPainterDayBlock').classList.remove('hidden');
+        document.getElementById('salaryPainterRangeBlock').classList.remove('hidden');
+        document.getElementById('m2PainterWeekBlock').classList.remove('hidden');
+        document.getElementById('m2PainterRangeBlock').classList.remove('hidden');
+        document.getElementById('m2PainterAllBlock').classList.remove('hidden');
+      } else {
+        document.getElementById('btnReport').classList.add('hidden');
+        document.getElementById('painterOverrideBlock').classList.add('hidden');
+        document.getElementById('userNameBox').classList.remove('hidden');
+        document.getElementById('userNameBox').textContent = '👤 ' + shortenFio(data.currentUserName);
+        document.getElementById('salaryPainterWeekBlock').classList.add('hidden');
+        document.getElementById('salaryPainterDayBlock').classList.add('hidden');
+        document.getElementById('salaryPainterRangeBlock').classList.add('hidden');
+        document.getElementById('m2PainterWeekBlock').classList.add('hidden');
+        document.getElementById('m2PainterRangeBlock').classList.add('hidden');
+        document.getElementById('m2PainterAllBlock').classList.add('hidden');
+      }
+
+      const btnSample = document.querySelector('.sample-btn');
+      const canSeeSample = data.isBrigadier || data.currentUserRole === 'Маляр/ручная';
+      if (btnSample) btnSample.classList.toggle('hidden', !canSeeSample);
+
+      initForm(data);
+    }
+
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
+      document.getElementById('title').textContent = isLogin ? 'Вход' : 'Регистрация';
+    }
+
+    function loadAppAfterLogin() {
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (data.error) {
+            localStorage.removeItem('sessionToken');
+            TOKEN = null;
+            showLogin();
+            showLoginMsg('msgLogin', data.error, 'error');
+          } else {
+            CURRENT_USER_NAME = data.currentUserName;
+            IS_BRIGADIER = data.isBrigadier;
+            showApp(data);
+          }
+        })
+        .withFailureHandler(function(err) {
+          showLogin();
+          showLoginMsg('msgLogin', 'Ошибка загрузки: ' + err.message, 'error');
+        })
+        .getFormData(TOKEN);
+    }
+
+    function doLogin() {
+      const login = document.getElementById('loginLogin').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!login || !password) { showLoginMsg('msgLogin', 'Введите логин и пароль', 'error'); return; }
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.textContent = 'Вход...';
+
+      google.script.run
+        .withSuccessHandler(r => {
+          if (r.success) {
+            localStorage.setItem('sessionToken', r.token);
+            TOKEN = r.token;
+            loadAppAfterLogin();
+          } else {
+            showLoginMsg('msgLogin', r.error, 'error');
+            btn.disabled = false; btn.textContent = 'Войти';
+          }
+        })
+        .withFailureHandler(err => { showLoginMsg('msgLogin', 'Ошибка: ' + err.message, 'error'); btn.disabled = false; btn.textContent = 'Войти'; })
+        .attemptLogin(login, password);
+    }
+
+    function doRegister() {
+      const login = document.getElementById('regLogin').value.trim();
+      const name = document.getElementById('regName').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const password2 = document.getElementById('regPassword2').value;
+      if (!login || !name || !password) { showLoginMsg('msgRegister', 'Заполните все поля', 'error'); return; }
+      if (password !== password2) { showLoginMsg('msgRegister', 'Пароли не совпадают', 'error'); return; }
+      if (password.length < 6) { showLoginMsg('msgRegister', 'Пароль минимум 6 символов', 'error'); return; }
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true; btn.textContent = 'Регистрация...';
+
+      google.script.run
+        .withSuccessHandler(r => {
+          if (r.success) {
+            localStorage.setItem('sessionToken', r.token);
+            TOKEN = r.token;
+            loadAppAfterLogin();
+          } else {
+            showLoginMsg('msgRegister', r.error, 'error');
+            btn.disabled = false; btn.textContent = 'Зарегистрироваться';
+          }
+        })
+        .withFailureHandler(err => { showLoginMsg('msgRegister', 'Ошибка: ' + err.message, 'error'); btn.disabled = false; btn.textContent = 'Зарегистрироваться'; })
+        .registerUser(login, name, password);
+    }
+
+    function showLoginMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'message ' + type;
+    }
+
+    function initForm(data) {
+      formConfig = data;
+
+      const painterOverride = document.getElementById('painterOverride');
+      if (painterOverride) {
+        while (painterOverride.options.length > 0) painterOverride.remove(0);
+        (data.allPainters || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p; opt.textContent = p;
+          painterOverride.appendChild(opt);
+        });
+        painterOverride.addEventListener('change', () => {
+          if (document.getElementById('role').value === 'Упаковщик') {
+            updatePackerSelfInfo('Упаковщик');
+          }
+        });
+      }
+
+      const others = (data.allPainters || []).filter(n => n !== CURRENT_USER_NAME);
+      fillSelect('partnerName', others);
+      fillSelect('helper1', data.allPainters || [], true);
+      fillSelect('helper2', data.allPainters || [], true);
+
+      function saveCameraHelpers() {
+        const key = 'cameraHelpers_' + (CURRENT_USER_NAME || '');
+        const val = {
+          h1: document.getElementById('helper1').value || '',
+          h2: document.getElementById('helper2').value || ''
+        };
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function restoreCameraHelpers(allPainters) {
+        const key = 'cameraHelpers_' + (CURRENT_USER_NAME || '');
+        let saved;
+        try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+        const allowed = new Set(allPainters || []);
+        const h1 = allowed.has(saved.h1) ? saved.h1 : '';
+        const h2 = allowed.has(saved.h2) ? saved.h2 : '';
+        document.getElementById('helper1').value = h1;
+        document.getElementById('helper2').value = h2;
+      }
+
+      restoreCameraHelpers(data.allPainters || []);
+
+      document.getElementById('helper1').addEventListener('change', saveCameraHelpers);
+      document.getElementById('helper2').addEventListener('change', saveCameraHelpers);
+
+      if (IS_BRIGADIER) {
+        fillSelect('salaryPainter', data.allPainters || [], false);
+        fillSelect('salaryPainterDay', data.allPainters || [], false);
+        fillSelect('salaryPainterRange', data.allPainters || [], false);
+        fillSelect('m2Painter', data.allPainters || [], false);
+        fillSelect('m2PainterRange', data.allPainters || [], false);
+        fillSelect('m2PainterAll', data.allPainters || [], false);
+      }
+
+      const dateInput = document.getElementById('date');
+      dateInput.value = TODAY_STR;
+      dateInput.max = TODAY_STR;
+
+      const roleSelect = document.getElementById('role');
+      const baseRole = data.currentUserRole || '';
+      if (baseRole && [...roleSelect.options].some(o => o.value === baseRole)) {
+        roleSelect.value = baseRole;
+      }
+
+      onRoleChange();
+    }
+
+    function fillSelect(id, items, addEmpty) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      while (sel.options.length > 0) sel.remove(0);
+      if (addEmpty) {
+        const opt = document.createElement('option');
+        opt.value = ''; opt.textContent = '— нет —';
+        sel.appendChild(opt);
+      }
+      (items || []).forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item; opt.textContent = item;
+        sel.appendChild(opt);
+      });
+    }
+
+    function getCurrentPainter() {
+      if (IS_BRIGADIER) {
+        const sel = document.getElementById('painterOverride');
+        return sel ? sel.value : CURRENT_USER_NAME;
+      }
+      return CURRENT_USER_NAME;
+    }
+
+    function updatePackerSelfInfo(role) {
+      const info = document.getElementById('packerSelfInfo');
+      if (!info) return;
+      if (role !== 'Упаковщик') { info.classList.add('hidden'); return; }
+      const main = getCurrentPainter();
+      if (main) {
+        info.textContent = '👤 Главный упаковщик: ' + main + ' — включён автоматически';
+        info.classList.remove('hidden');
+      } else {
+        info.classList.add('hidden');
+      }
+    }
+
+    function onRoleChange() {
+      const role = document.getElementById('role').value;
+      document.getElementById('blockPartner').classList.toggle('hidden', role !== 'Маляр/ручная');
+      document.getElementById('blockCamera').classList.toggle('hidden', role !== 'Маляр/камера');
+      document.getElementById('blockPacker').classList.toggle('hidden', role !== 'Упаковщик');
+      updatePackerSelfInfo(role);
+      document.getElementById('hasPartner').checked = false;
+      document.getElementById('partnerName').classList.add('hidden');
+      document.getElementById('ordersContainer').innerHTML = '';
+      orderCounter = 0;
+      if (role === 'Упаковщик') {
+        initPackers();
+      }
+      addOrder();
+      clearPreview();
+    }
+
+    function resetAllShares() {
+      document.querySelectorAll('.pos-share').forEach(sel => { sel.value = 'half'; });
+      document.querySelectorAll('.pos-custom-pieces').forEach(el => {
+        el.value = '';
+        el.classList.add('hidden');
+      });
+      document.querySelectorAll('.share-block').forEach(el => el.classList.add('hidden'));
+    }
+
+    function onPartnerChange() {
+      const has = document.getElementById('hasPartner').checked;
+      document.getElementById('partnerName').classList.toggle('hidden', !has);
+      document.querySelectorAll('.share-block').forEach(el => {
+        el.classList.toggle('hidden', !has);
+      });
+      if (!has) {
+        resetAllShares();
+      }
+      clearPreview();
+    }
+
+    function addOrder() {
+      const container = document.getElementById('ordersContainer');
+      const orderId = ++orderCounter;
+
+      const orderBlock = document.createElement('div');
+      orderBlock.className = 'order-block';
+      orderBlock.id = 'order_' + orderId;
+
+      orderBlock.innerHTML = `
+  <div class="order-header">
+    <label class="required">Заказ №</label>
+    <input type="text" class="order-number" placeholder="51,4460">
+    <label class="full-order-check" style="display:flex;align-items:center;gap:6px;margin:0;font-size:14px;font-weight:600;flex-shrink:0">
+      <input type="checkbox" class="full-order-toggle" style="width:20px;height:20px;margin:0" onchange="onFullOrderToggle(this)">
+      <span>Весь заказ</span>
+    </label>
+    <button type="button" class="remove-order" onclick="removeOrder(this)">× Удалить</button>
+  </div>
+  <div class="full-order-options hidden" style="background:#fff;border:1px solid #c5d9f1;border-radius:8px;padding:12px;margin-bottom:12px"></div>
+  <div class="positions-in-order" id="positions_in_order_${orderId}"></div>
+  <button type="button" class="secondary add-pos-btn" onclick="addPositionInOrder(${orderId})">+ Добавить позицию к заказу</button>
+`;
+
+      container.appendChild(orderBlock);
+      addPositionInOrder(orderId);
+    }
+
+    function removeOrder(btn) {
+      const block = btn.closest('.order-block');
+      if (block) block.remove();
+      clearPreview();
+    }
+
+    function addPositionInOrder(orderId) {
+      const orderBlock = document.getElementById('order_' + orderId);
+      if (!orderBlock) return;
+
+      const container = orderBlock.querySelector('.positions-in-order');
+      const currentCount = container.querySelectorAll('.position-block').length;
+      const posId = currentCount + 1;
+      const role = document.getElementById('role').value;
+      const isPacker = role === 'Упаковщик';
+
+      const block = document.createElement('div');
+      block.className = 'position-block';
+
+      let html = `
+        <div class="position-header">
+          <h4>Позиция ${posId}</h4>
+          ${currentCount > 0 ? '<button type="button" class="remove" onclick="removePosition(this)">Удалить</button>' : ''}
+        </div>
+        <div class="row">
+          <div>
+            <label class="required">Позиция (номер)</label>
+            <input type="text" class="pos-position" placeholder="1">
+          </div>
+        </div>
+      `;
+
+      if (!isPacker) {
+        html += `
+          <div class="layers-grid">
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="pos-sloy1"> 1 слой</label>
+              <span></span>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="pos-sloy2"> 2 слой</label>
+              <label class="layer-check"><input type="checkbox" class="pos-mezh1"> Шлифовка после 1</label>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="pos-sloy3"> 3 слой</label>
+              <label class="layer-check"><input type="checkbox" class="pos-mezh2"> Шлифовка после 2</label>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="pos-gos"> ГОС</label>
+              <span></span>
+            </div>
+          </div>
+          <div class="qty-block">
+            <label>Количество</label>
+            <div class="qty-radio-group">
+              <label><input type="radio" class="pos-qty-tz" name="qty_${orderId}_${posId}" checked> По ТЗ</label>
+              <label><input type="radio" class="pos-qty-custom" name="qty_${orderId}_${posId}"> Своё</label>
+            </div>
+            <input type="number" class="pos-custom-qty-input hidden" placeholder="Введите количество штук" step="1" min="1">
+          </div>
+          <div class="share-block hidden">
+            <label>Доля напарника</label>
+            <select class="pos-share">
+              <option value="half">Пополам</option>
+              <option value="custom">Свой объём (штуки)</option>
+            </select>
+            <input type="number" class="pos-custom-pieces hidden" placeholder="Сколько штук покрасил я" step="1" min="1">
+          </div>
+        `;
+      }
+
+      if (isPacker) {
+        html += `
+          <div class="qty-block">
+            <label>Количество</label>
+            <div class="qty-radio-group">
+              <label><input type="radio" class="pos-qty-tz" name="qty_${orderId}_${posId}" checked> По ТЗ</label>
+              <label><input type="radio" class="pos-qty-custom" name="qty_${orderId}_${posId}"> Своё</label>
+            </div>
+            <input type="number" class="pos-custom-qty-input hidden" placeholder="Введите количество штук" step="1" min="1">
+          </div>
+        `;
+      }
+      block.innerHTML = html;
+      container.appendChild(block);
+
+      const qtyTz = block.querySelector('.pos-qty-tz');
+      const qtyCustom = block.querySelector('.pos-qty-custom');
+      const customInput = block.querySelector('.pos-custom-qty-input');
+      if (qtyTz && qtyCustom && customInput) {
+        qtyTz.addEventListener('change', () => { customInput.classList.add('hidden'); customInput.value = ''; clearPreview(); });
+        qtyCustom.addEventListener('change', () => { customInput.classList.remove('hidden'); clearPreview(); });
+        customInput.addEventListener('input', clearPreview);
+      }
+
+      if (!isPacker) {
+        const shareSelect = block.querySelector('.pos-share');
+        const shareCustom = block.querySelector('.pos-custom-pieces');
+        if (shareSelect) {
+          shareSelect.addEventListener('change', function() {
+            if (this.value === 'custom') shareCustom.classList.remove('hidden');
+            else { shareCustom.classList.add('hidden'); shareCustom.value = ''; }
+            clearPreview();
+          });
+        }
+      }
+
+      const shareBlock = block.querySelector('.share-block');
+      if (shareBlock) {
+        const hasPartner = document.getElementById('hasPartner').checked;
+        shareBlock.classList.toggle('hidden', !hasPartner);
+        if (!hasPartner) {
+          const shareSel = shareBlock.querySelector('.pos-share');
+          const shareCustom = shareBlock.querySelector('.pos-custom-pieces');
+          if (shareSel) shareSel.value = 'half';
+          if (shareCustom) { shareCustom.value = ''; shareCustom.classList.add('hidden'); }
+        }
+      }
+    }
+
+    function removePosition(btn) {
+      const block = btn.closest('.position-block');
+      const orderBlock = btn.closest('.order-block');
+      if (block) block.remove();
+      if (orderBlock) renumberPositionsInOrder(orderBlock);
+      clearPreview();
+    }
+
+    function renumberPositionsInOrder(orderBlock) {
+      const blocks = orderBlock.querySelectorAll('.position-block');
+      blocks.forEach((block, i) => {
+        const num = i + 1;
+        const h4 = block.querySelector('.position-header h4');
+        if (h4) h4.textContent = 'Позиция ' + num;
+      });
+    }
+
+    function onFullOrderToggle(checkbox) {
+      const orderBlock = checkbox.closest('.order-block');
+      if (!orderBlock) return;
+
+      const isFull = checkbox.checked;
+      const positionsContainer = orderBlock.querySelector('.positions-in-order');
+      const addPosBtn = orderBlock.querySelector('.add-pos-btn');
+      const optionsBox = orderBlock.querySelector('.full-order-options');
+
+      if (isFull) {
+        if (positionsContainer) positionsContainer.classList.add('hidden');
+        if (addPosBtn) addPosBtn.classList.add('hidden');
+        if (optionsBox) {
+          optionsBox.classList.remove('hidden');
+          renderFullOrderOptions(optionsBox);
+        }
+      } else {
+        if (positionsContainer) positionsContainer.classList.remove('hidden');
+        if (addPosBtn) addPosBtn.classList.remove('hidden');
+        if (optionsBox) {
+          optionsBox.classList.add('hidden');
+          optionsBox.innerHTML = '';
+        }
+      }
+      clearPreview();
+    }
+
+    function renderFullOrderOptions(container) {
+      const role = document.getElementById('role').value;
+      const isPacker = role === 'Упаковщик';
+      const hasPartner = document.getElementById('hasPartner').checked;
+
+      let html = '';
+      if (!isPacker) {
+        html += `
+          <div class="layers-grid">
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="fo-sloy1"> 1 слой</label>
+              <span></span>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="fo-sloy2"> 2 слой</label>
+              <label class="layer-check"><input type="checkbox" class="fo-mezh1"> Шлифовка после 1</label>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="fo-sloy3"> 3 слой</label>
+              <label class="layer-check"><input type="checkbox" class="fo-mezh2"> Шлифовка после 2</label>
+            </div>
+            <div class="layer-row">
+              <label class="layer-check"><input type="checkbox" class="fo-gos"> ГОС</label>
+              <span></span>
+            </div>
+          </div>
+        `;
+        if (hasPartner) {
+          html += `<div style="font-size:13px;color:#555;padding:6px 8px;background:#fff3cd;border-radius:6px">Напарник: заказ делится пополам по каждой позиции</div>`;
+        }
+      } else {
+        html = '<div style="font-size:13px;color:#555">Количество берётся из ТЗ по каждой позиции заказа</div>';
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', clearPreview);
+      });
+    }
+
+    function collectPositions() {
+      const orders = document.querySelectorAll('.order-block');
+      const positions = [];
+      const hasPartner = document.getElementById('hasPartner').checked;
+      const isPacker = document.getElementById('role').value === 'Упаковщик';
+
+      orders.forEach(orderBlock => {
+        const orderNumber = orderBlock.querySelector('.order-number').value.trim();
+        const fullToggle = orderBlock.querySelector('.full-order-toggle');
+        const isFull = fullToggle && fullToggle.checked;
+
+        if (isFull) {
+          const entry = {
+            order: orderNumber,
+            fullOrder: true,
+            position: ''
+          };
+          if (!isPacker) {
+            entry.sloy1 = orderBlock.querySelector('.fo-sloy1').checked;
+            entry.sloy2 = orderBlock.querySelector('.fo-sloy2').checked;
+            entry.sloy3 = orderBlock.querySelector('.fo-sloy3').checked;
+            entry.mezhsloyka1 = orderBlock.querySelector('.fo-mezh1').checked;
+            entry.mezhsloyka2 = orderBlock.querySelector('.fo-mezh2').checked;
+            entry.gos = orderBlock.querySelector('.fo-gos').checked;
+            entry.share = hasPartner ? 'half' : 'all';
+          }
+          positions.push(entry);
+          return;
+        }
+
+        const posBlocks = orderBlock.querySelectorAll('.position-block');
+        posBlocks.forEach(block => {
+          const pos = {
+            order: orderNumber,
+            position: block.querySelector('.pos-position').value.trim()
+          };
+          const qtyCustom = block.querySelector('.pos-qty-custom');
+          if (qtyCustom && qtyCustom.checked) {
+            pos.useCustomQty = true;
+            pos.customPieces = block.querySelector('.pos-custom-qty-input').value;
+          } else {
+            pos.useCustomQty = false;
+          }
+          if (!isPacker) {
+            pos.sloy1 = block.querySelector('.pos-sloy1').checked;
+            pos.sloy2 = block.querySelector('.pos-sloy2').checked;
+            pos.sloy3 = block.querySelector('.pos-sloy3').checked;
+            pos.mezhsloyka1 = block.querySelector('.pos-mezh1').checked;
+            pos.mezhsloyka2 = block.querySelector('.pos-mezh2').checked;
+            pos.gos = block.querySelector('.pos-gos').checked;
+            pos.share = hasPartner ? block.querySelector('.pos-share').value : 'all';
+            if (hasPartner && pos.share === 'custom') {
+              pos.sharePieces = block.querySelector('.pos-custom-pieces').value;
+            }
+          }
+          positions.push(pos);
+        });
+      });
+      return positions;
+    }
+
+    let packerCounter = 0;
+
+    function onPackerModeChange() {
+      const mode = document.getElementById('packerMode').value;
+      const isMachine = mode === 'machine';
+      document.getElementById('btnAddPacker').classList.toggle('hidden', !isMachine);
+      if (!isMachine) {
+        const selects = document.querySelectorAll('.packer-select');
+        for (let i = 2; i < selects.length; i++) {
+          selects[i].closest('.packer-row').remove();
+        }
+        packerCounter = Math.min(packerCounter, 2);
+      }
+    }
+
+    function addPackerField() {
+      const container = document.getElementById('packersContainer');
+      const currentCount = container.querySelectorAll('.packer-row').length;
+      if (currentCount >= 6) return;
+      packerCounter++;
+      const div = document.createElement('div');
+      div.className = 'packer-row';
+      div.innerHTML = `
+        <select class="packer-select" style="margin-bottom:8px">
+          <option value="">— выберите —</option>
+          ${formConfig.allPainters.map(p => `<option value="${p}">${p}</option>`).join('')}
+        </select>
+      `;
+      container.appendChild(div);
+    }
+
+    function initPackers() {
+      const container = document.getElementById('packersContainer');
+      container.innerHTML = '<label class="required">Упаковщики</label>';
+      packerCounter = 0;
+      addPackerField();
+    }
+
+    function collectForm() {
+      const role = document.getElementById('role').value;
+      const hasPartner = document.getElementById('hasPartner').checked;
+      const partnerName = hasPartner ? document.getElementById('partnerName').value : '';
+      const painterName = getCurrentPainter();
+
+      const positions = collectPositions();
+      const firstOrder = positions.length > 0 ? (positions[0].order || '') : '';
+
+      const base = {
+        role,
+        date: document.getElementById('date').value,
+        order: firstOrder,
+        note: document.getElementById('note').value,
+        painter: painterName,
+        partner: partnerName,
+        hasPartner: hasPartner,
+        positions: positions
+      };
+
+      if (role === 'Маляр/камера') {
+        base.helper1 = document.getElementById('helper1').value;
+        base.helper2 = document.getElementById('helper2').value;
+      }
+
+      if (role === 'Упаковщик') {
+        const packers = [];
+        if (painterName) packers.push(painterName);
+        document.querySelectorAll('.packer-select').forEach(sel => {
+          if (sel.value && !packers.includes(sel.value)) packers.push(sel.value);
+        });
+        base.packers = packers;
+        base.packType = document.getElementById('packerMode').value;
+      }
+
+      return base;
+    }
+
+    function validateForm(data) {
+      if (!data.date) return 'Укажите дату';
+      if (!data.positions || data.positions.length === 0) return 'Добавьте хотя бы одну позицию';
+
+      for (let i = 0; i < data.positions.length; i++) {
+        const p = data.positions[i];
+        const num = i + 1;
+        if (!p.order || !String(p.order).trim()) return `Заказ ${num}: укажите номер заказа`;
+
+        if (p.fullOrder) {
+          if (data.role !== 'Упаковщик') {
+            if (!p.sloy1 && !p.sloy2 && !p.sloy3) return `Заказ ${num}: отметьте хотя бы один слой`;
+            if (p.gos && !p.sloy1) return `Заказ ${num}: ГОС можно только с 1 слоем`;
+            if (p.mezhsloyka1 && !p.sloy2) return `Заказ ${num}: шлифовка после 1 требует 2 слоя`;
+            if (p.mezhsloyka2 && !p.sloy3) return `Заказ ${num}: шлифовка после 2 требует 3 слоя`;
+          }
+          continue;
+        }
+
+        if (!p.position || !String(p.position).trim()) return `Позиция ${num}: укажите номер позиции`;
+        if (p.useCustomQty) {
+          const c = parseFloat(p.customPieces);
+          if (!isFinite(c) || c <= 0) return `Позиция ${num}: укажите своё количество > 0`;
+        }
+        if (data.role !== 'Упаковщик') {
+          if (!p.sloy1 && !p.sloy2 && !p.sloy3) return `Позиция ${num}: отметьте хотя бы один слой`;
+          if (p.gos && !p.sloy1) return `Позиция ${num}: ГОС можно только с 1 слоем`;
+          if (p.mezhsloyka1 && !p.sloy2) return `Позиция ${num}: шлифовка после 1 требует 2 слоя`;
+          if (p.mezhsloyka2 && !p.sloy3) return `Позиция ${num}: шлифовка после 2 требует 3 слоя`;
+          if (data.hasPartner) {
+            if (!data.partner) return 'Выберите напарника';
+            if (p.share === 'custom') {
+              const my = parseFloat(p.sharePieces);
+              if (!isFinite(my) || my <= 0) return `Позиция ${num}: укажите свою долю (штук)`;
+              if (p.useCustomQty) {
+                const base = parseFloat(p.customPieces);
+                if (isFinite(base) && my > base) return `Позиция ${num}: доля (${my}) больше общего (${base})`;
+              }
+            }
+          }
+        }
+      }
+
+      if (data.role === 'Маляр/камера') {
+        if (!data.helper1 && !data.helper2) return 'Укажите хотя бы одного помощника';
+        if (data.helper1 && data.helper2 && data.helper1 === data.helper2) {
+          return 'Помощник 1 и Помощник 2 не могут быть одним человеком';
+        }
+      }
+      if (data.role === 'Упаковщик') {
+        if (!data.packers || data.packers.length === 0) return 'Укажите хотя бы одного упаковщика';
+        const uniquePackers = new Set(data.packers);
+        if (uniquePackers.size !== data.packers.length) return 'Упаковщики не должны повторяться';
+        const isMachine = data.packType === 'machine';
+        if (isMachine && data.packers.length > 6) return 'Максимум 6 человек для станка';
+        if (!isMachine && data.packers.length > 2) return 'Для обычной упаковки максимум 2 человека';
+      }
+
+      return null;
+    }
+
+    function clearPreview() {
+      document.getElementById('preview').style.display = 'none';
+      document.getElementById('preview').innerHTML = '';
+    }
+
+    function doCalc() {
+      const data = collectForm();
+      const validationError = validateForm(data);
+      if (validationError) { showMessage(validationError, 'error'); return; }
+      document.getElementById('btnCalc').disabled = true;
+      document.getElementById('btnCalc').textContent = 'Расчёт...';
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (!result) {
+            showMessage('Пустой ответ от сервера', 'error');
+            document.getElementById('btnCalc').disabled = false;
+            document.getElementById('btnCalc').textContent = 'Рассчитать';
+            return;
+          }
+          showPreview(result);
+        })
+        .withFailureHandler(function(err) {
+          showMessage('Ошибка на сервере: ' + (err && err.message ? err.message : JSON.stringify(err)), 'error');
+          document.getElementById('btnCalc').disabled = false;
+          document.getElementById('btnCalc').textContent = 'Рассчитать';
+        })
+        .calculate(TOKEN, data);
+    }
+
+    function showPreview(result) {
+      document.getElementById('btnCalc').disabled = false;
+      document.getElementById('btnCalc').textContent = 'Рассчитать';
+
+      if (!result) { showMessage('Пустой ответ', 'error'); clearPreview(); return; }
+      if (result.error) { showMessage('Ошибка: ' + result.error, 'error'); clearPreview(); return; }
+      if (!result.positions || result.positions.length === 0) {
+        showMessage('Нет данных для отображения', 'error'); clearPreview(); return;
+      }
+
+      let html = '';
+      result.positions.forEach((p, i) => {
+        if (result.positions.length > 1 || p.order) {
+          html += `<div class="position-header">Заказ ${p.order || ''} / Позиция ${p.position || (i+1)}</div>`;
+        }
+
+        if (p.tz) {
+          const qty = p.tz.qty || 0;
+          const unit = p.tz.unit || 'м²';
+          const areaInfo = p.tz.totalArea > 0
+            ? ` · <b>Площадь:</b> ${fmtNum(p.tz.totalArea)} ${unit}` : '';
+
+          const hints = [];
+          if (p.tz.tzQty !== undefined && Number(p.tz.tzQty) !== Number(p.tz.baseQty)) {
+            hints.push(`в ТЗ: ${p.tz.tzQty} шт`);
+          }
+          if (p.tz.baseQty !== undefined && Number(p.tz.baseQty) !== Number(qty)) {
+            hints.push(`В работе: ${p.tz.baseQty} шт`);
+          }
+          const tzHint = hints.length ? ` <span style="color:#888">(${hints.join(' · ')})</span>` : '';
+
+          html += `<div class="tz-line"><b>Профиль:</b> ${p.tz.profile} · <b>ЛКМ:</b> ${p.tz.lkm || '—'} · <b>Поверхность:</b> ${p.tz.surface || '—'} · <b>Кол-во:</b> ${fmtNum(qty)} шт${tzHint}${areaInfo}</div>`;
+        }
+
+        if (p.rows) {
+          p.rows.forEach(row => {
+            if (row.isPartner) return;
+            const parts = [];
+            if (row.qty) parts.push(`${row.qty} шт`);
+            if (row.m2) parts.push(`${fmtNum(row.m2)} ${p.tz.unit}`);
+            const qtyInfo = parts.length > 0 ? ` (${parts.join(', ')})` : '';
+            html += `<div class="line"><span>${row.sposob}${qtyInfo} — ${fmtNum(row.rate)} ₽/${p.tz.unit}</span><span>${fmt(row.total)}</span></div>`;
+          });
+
+          const partnerRows = p.rows.filter(r => r.isPartner);
+          if (partnerRows.length > 0) {
+            html += `<div class="line" style="color:#888;margin-top:6px"><i>Напарник ${result.partnerName || ''}:</i></div>`;
+            partnerRows.forEach(row => {
+              const parts = [];
+              if (row.qty) parts.push(`${row.qty} шт`);
+              if (row.m2) parts.push(`${fmtNum(row.m2)} ${p.tz.unit}`);
+              const qtyInfo = parts.length > 0 ? ` (${parts.join(', ')})` : '';
+              html += `<div class="line" style="color:#888"><span>${row.sposob}${qtyInfo} — ${fmtNum(row.rate)} ₽/${p.tz.unit}</span><span>${fmt(row.total)}</span></div>`;
+            });
+          }
+        }
+
+        if (p.partnerQty !== undefined && p.partnerQty > 0) {
+          const base = (p.myQty || 0) + (p.partnerQty || 0);
+          html += `<div class="line person-line"><span>Итого маляр (${fmtNum(p.myQty)} шт)</span><span>${fmt(p.total)}</span></div>`;
+          html += `<div class="line" style="color:#555"><span>Итого напарник ${result.partnerName || ''} (${fmtNum(p.partnerQty)} шт)</span><span>${fmt(p.partnerTotal)}</span></div>`;
+        } else {
+          html += `<div class="line person-line"><span>Итого по позиции</span><span>${fmt(p.total)}</span></div>`;
+        }
+      });
+
+      if (result.helpers) result.helpers.forEach(h => {
+        html += `<div class="line" style="color:#555"><span>Помощник ${h.name}</span><span>${fmt(h.total)}</span></div>`;
+      });
+
+      const myTotal = result.total || 0;
+      const partnerTotal = result.partnerTotal || 0;
+
+      if (partnerTotal > 0) {
+        const myQtyAll = (result.positions || []).reduce((s, p) => s + (Number(p.myQty) || 0), 0);
+        const partnerQtyAll = (result.positions || []).reduce((s, p) => s + (Number(p.partnerQty) || 0), 0);
+        html += `<div class="line person-line" style="font-weight:bold;font-size:15px;margin-top:10px;color:#1a73e8"><span>ИТОГО маляр (${fmtNum(myQtyAll)} шт)</span><span>${fmt(myTotal)}</span></div>`;
+        html += `<div class="line" style="font-weight:bold;font-size:15px;color:#555"><span>ИТОГО напарник ${result.partnerName || ''} (${fmtNum(partnerQtyAll)} шт)</span><span>${fmt(partnerTotal)}</span></div>`;
+      } else if (myTotal > 0) {
+        html += `<div class="line person-line" style="font-weight:bold;font-size:15px;margin-top:10px;color:#1a73e8"><span>ИТОГО</span><span>${fmt(myTotal)}</span></div>`;
+      }
+
+      const prev = document.getElementById('preview');
+      prev.innerHTML = html;
+      prev.style.display = 'block';
+      document.getElementById('message').style.display = 'none';
+    }
+
+    function doSave() {
+      let data;
+      try {
+        data = collectForm();
+      } catch (e) {
+        showMessage('Ошибка сбора формы: ' + (e && e.message ? e.message : e), 'error');
+        return;
+      }
+
+      const validationError = validateForm(data);
+      if (validationError) {
+        showMessage(validationError, 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnSave');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Сохранение...';
+      }
+      showMessage('Сохранение…', 'info');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (btn) { btn.textContent = 'Сохранить всё'; btn.disabled = false; }
+
+          if (result && result.success) {
+            showMessage('Сохранено! Строк: ' + result.rowsCreated + ' (неделя ' + result.week + ')', 'success');
+            resetForm();
+            return;
+          }
+
+          if (result && result.needConfirm && result.warnings) {
+            showConfirmRepeat(result.warnings, data);
+            return;
+          }
+
+          const errText = (result && result.error)
+            ? result.error
+            : 'Ошибка сохранения: сервер вернул пустой ответ';
+          showMessage('Не сохранено: ' + errText, 'error');
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.textContent = 'Сохранить всё'; btn.disabled = false; }
+          showMessage('Ошибка на сервере: ' + (err && err.message ? err.message : String(err)), 'error');
+        })
+        .saveWork(TOKEN, data);
+    }
+
+    function showConfirmRepeat(warnings, data) {
+      let txt = 'Внимание! По этим позициям вы уже вносили работу:\n\n';
+      warnings.forEach(w => {
+        const layerStr = w.layer ? ' (слой ' + w.layer + ')' : '';
+        txt += '• Заказ ' + w.order + ', поз. ' + w.position + ', «' + w.operation + '»' + layerStr + '\n';
+        txt += '  за вас уже внесено: ' + w.alreadyQty + ' шт';
+        if (w.lastDate) txt += ' (последняя запись: ' + w.lastDate + ')';
+        txt += '\n  вы вносите: ' + w.newQty + ' шт\n\n';
+      });
+      txt += 'Это дозапись (реально красили ещё) или случайный повтор?';
+
+      if (!confirm(txt)) {
+        showMessage('Сохранение отменено', 'error');
+        return;
+      }
+
+      data.confirmRepeat = true;
+      const btn = document.getElementById('btnSave');
+      if (btn) { btn.disabled = true; btn.textContent = 'Сохранение...'; }
+      showMessage('Сохранение…', 'info');
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (btn) { btn.textContent = 'Сохранить всё'; btn.disabled = false; }
+          if (result && result.success) {
+            showMessage('Сохранено! Строк: ' + result.rowsCreated + ' (неделя ' + result.week + ')', 'success');
+            resetForm();
+          } else {
+            showMessage('Не сохранено: ' + ((result && result.error) || 'неизвестная ошибка'), 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (btn) { btn.textContent = 'Сохранить всё'; btn.disabled = false; }
+          showMessage('Ошибка на сервере: ' + (err && err.message ? err.message : String(err)), 'error');
+        })
+        .saveWork(TOKEN, data);
+    }
+
+    function resetForm() {
+      try {
+        document.getElementById('note').value = '';
+        document.getElementById('hasPartner').checked = false;
+        const partnerSel = document.getElementById('partnerName');
+        partnerSel.classList.add('hidden');
+        partnerSel.selectedIndex = 0;
+
+        document.getElementById('packerMode').value = 'normal';
+        onRoleChange();
+        resetAllShares();
+        document.getElementById('hasPartner').checked = false;
+        partnerSel.classList.add('hidden');
+
+        document.getElementById('date').value = TODAY_STR;
+
+        clearPreview();
+        const msg = document.getElementById('message');
+        msg.style.display = 'none';
+        msg.textContent = '';
+        msg.className = 'message';
+        document.getElementById('btnCalc').disabled = false;
+        document.getElementById('btnCalc').textContent = 'Рассчитать';
+        document.getElementById('btnSave').disabled = false;
+        document.getElementById('btnSave').textContent = 'Сохранить всё';
+      } catch (e) {
+        showMessage('Ошибка сброса формы: ' + e.message, 'error');
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem('sessionToken');
+      google.script.run
+        .withSuccessHandler(() => {
+          TOKEN = null;
+          showLogin();
+          document.getElementById('loginLogin').value = '';
+          document.getElementById('loginPassword').value = '';
+        })
+        .logout(TOKEN);
+    }
+
+    function shortenFio(fio) {
+      const parts = String(fio || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '';
+      if (parts.length === 1) return parts[0];
+      const surname = parts[0];
+      const initials = parts.slice(1).map(p => p.charAt(0).toUpperCase() + '.').join('');
+      return surname + ' ' + initials;
+    }
+    function fmt(n) { return Number(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }
+    function fmtNum(n) { return Number(n).toFixed(2).replace('.', ','); }
+
+    function showMessage(t, type) {
+      const el = document.getElementById('message');
+      if (!el) {
+        alert(String(t));
+        return;
+      }
+      el.textContent = String(t == null ? '' : t);
+      el.className = 'message ' + (type || 'info');
+      el.style.display = 'block';
+
+      const prev = document.getElementById('preview');
+      if (prev) prev.style.display = 'none';
+
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (e) {
+        el.scrollIntoView();
+      }
+      el.style.transition = 'box-shadow 0.3s';
+      el.style.boxShadow = '0 0 0 3px rgba(197,34,31,0.25)';
+      setTimeout(function() {
+        el.style.boxShadow = '';
+      }, 1500);
+    }
+
+    function openSalaryModal() {
+      document.getElementById('salaryModal').classList.add('show');
+      google.script.run.withSuccessHandler(initSalaryOptions).getMySalaryOptions(TOKEN);
+    }
+
+    function closeSalaryModal() {
+      document.getElementById('salaryModal').classList.remove('show');
+    }
+
+    function initSalaryOptions(data) {
+      const sel = document.getElementById('weekSelect');
+      while (sel.options.length > 0) sel.remove(0);
+      if (!data || !data.weeks || data.weeks.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = ''; opt.textContent = '— нет данных —';
+        sel.appendChild(opt); return;
+      }
+      data.weeks.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w; opt.textContent = 'Неделя ' + w;
+        sel.appendChild(opt);
+      });
+    }
+
+    function switchMode(mode) {
+      document.getElementById('tabWeek').classList.toggle('active', mode === 'week');
+      document.getElementById('tabDay').classList.toggle('active', mode === 'day');
+      document.getElementById('tabRange').classList.toggle('active', mode === 'range');
+      document.getElementById('filterWeek').classList.toggle('hidden', mode !== 'week');
+      document.getElementById('filterDay').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('filterRange').classList.toggle('hidden', mode !== 'range');
+    }
+
+    function loadSalary(mode) {
+      const result = document.getElementById('salaryResult');
+      result.innerHTML = '<div class="salary-empty">Загрузка...</div>';
+      const week = document.getElementById('weekSelect').value;
+      const singleDate = document.getElementById('singleDate').value;
+      const dateFrom = document.getElementById('dateFrom').value;
+      const dateTo = document.getElementById('dateTo').value;
+
+      let reqDateFrom = dateFrom;
+      let reqDateTo = dateTo;
+      if (mode === 'day') {
+        reqDateFrom = singleDate;
+        reqDateTo = singleDate;
+      }
+
+      let targetName = '';
+      if (IS_BRIGADIER) {
+        const sel = (mode === 'week') ? document.getElementById('salaryPainter')
+                  : (mode === 'day')  ? document.getElementById('salaryPainterDay')
+                  : document.getElementById('salaryPainterRange');
+        targetName = sel ? sel.value : '';
+        if (!targetName) { result.innerHTML = '<div class="salary-empty">Выберите сотрудника</div>'; return; }
+      }
+      if (mode === 'week' && !week) { result.innerHTML = '<div class="salary-empty">Выберите неделю</div>'; return; }
+      if (mode === 'day' && !singleDate) { result.innerHTML = '<div class="salary-empty">Укажите дату</div>'; return; }
+      if (mode === 'range' && (!dateFrom || !dateTo)) { result.innerHTML = '<div class="salary-empty">Укажите даты</div>'; return; }
+
+      google.script.run
+        .withSuccessHandler(renderSalary)
+        .withFailureHandler(err => { result.innerHTML = '<div class="salary-empty error">Ошибка: ' + err.message + '</div>'; })
+        .getMySalaryByPeriod(TOKEN, targetName, mode, week, reqDateFrom, reqDateTo);
+    }
+
+    function renderSalary(data) {
+      const result = document.getElementById('salaryResult');
+      if (!data) { result.innerHTML = '<div class="salary-empty error">Пустой ответ сервера</div>'; return; }
+      if (data.error) { result.innerHTML = '<div class="salary-empty error">' + data.error + '</div>'; return; }
+      if (!data.items || data.items.length === 0) { result.innerHTML = '<div class="salary-empty">За выбранный период записей нет</div>'; return; }
+
+      let html = '<div class="salary-table-wrap"><div class="salary-zoom-target" id="salaryZoomTarget"><table class="salary-table"><thead><tr>';
+      ['Дата','Нед.','Заказ','Поз.','Профиль','Слой','Способ','ЛКМ','Тариф','м²','М/П','Сумма'].forEach(h => {
+        html += '<th' + (['м²','М/П','Тариф','Сумма'].includes(h) ? ' class="num"' : '') + '>' + h + '</th>';
+      });
+      html += '</tr></thead><tbody>';
+
+      data.items.forEach(item => {
+        html += '<tr>';
+        html += '<td>' + (item.date || '') + '</td>';
+        html += '<td>' + (item.week || '') + '</td>';
+        html += '<td>' + (item.order || '') + '</td>';
+        html += '<td>' + (item.position || '') + '</td>';
+        html += '<td>' + (item.profile || '') + '</td>';
+        html += '<td>' + (item.sloy || '') + '</td>';
+        html += '<td>' + (item.sposob || '') + '</td>';
+        html += '<td>' + (item.paint || '') + '</td>';
+        html += '<td class="num">' + (item.rate ? fmtNum(item.rate) : '') + '</td>';
+        html += '<td class="num">' + (item.m2 || '') + '</td>';
+        html += '<td class="num">' + (item.mp || '') + '</td>';
+        html += '<td class="num sum">' + fmt(item.total) + '</td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div></div>';
+      html += '<div class="salary-summary"><span>ИТОГО:</span><span>' + fmt(data.total) + '</span></div>';
+      result.innerHTML = html;
+    }
+
+    // ============================================================
+    // PINCH-TO-ZOOM ДЛЯ ТАБЛИЦЫ ЗАРПЛАТЫ
+    // ============================================================
+    (function initSalaryPinchZoom() {
+      document.addEventListener('DOMContentLoaded', function() {
+        attachPinchZoom('.salary-table-wrap', '#salaryZoomTarget');
+      });
+
+      function attachPinchZoom(wrapSelector, targetSelector) {
+        let activePointers = new Map();
+        let initialDistance = 0;
+        let startScale = 1;
+        let currentScale = 1;
+        let isPanning = false;
+        let panStart = { x: 0, y: 0 };
+        let scrollStart = { left: 0, top: 0 };
+        let lastPointerId = null;
+        let activeWrap = null;
+
+        document.addEventListener('pointerdown', onPointerDown, { passive: false });
+        document.addEventListener('pointermove', onPointerMove, { passive: false });
+        document.addEventListener('pointerup', onPointerUp, { passive: false });
+        document.addEventListener('pointercancel', onPointerUp, { passive: false });
+
+        function onPointerDown(e) {
+          if (e.pointerType !== 'touch') return;
+          const sm = document.getElementById('salaryModal');
+          const rm = document.getElementById('reportModal');
+          const modalOpen = (sm && sm.classList.contains('show')) || (rm && rm.classList.contains('show'));
+          if (!modalOpen) return;
+          const wrap = e.target.closest(wrapSelector);
+          if (!wrap) return;
+          activeWrap = wrap;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            initialDistance = dist(pts[0], pts[1]);
+            startScale = currentScale;
+            isPanning = false;
+            e.preventDefault();
+          } else if (activePointers.size === 1) {
+            lastPointerId = e.pointerId;
+            isPanning = true;
+            panStart = { x: e.clientX, y: e.clientY };
+            scrollStart = { left: wrap.scrollLeft, top: wrap.scrollTop };
+          }
+        }
+
+        function onPointerMove(e) {
+          if (e.pointerType !== 'touch') return;
+          if (!activeWrap) return;
+          if (!activePointers.has(e.pointerId)) return;
+
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activePointers.size === 2 && initialDistance > 0) {
+            const pts = Array.from(activePointers.values());
+            const newDist = dist(pts[0], pts[1]);
+            const factor = newDist / initialDistance;
+            currentScale = Math.max(0.2, Math.min(3.0, startScale * factor));
+
+            const target = activeWrap.querySelector(targetSelector);
+            if (target) target.style.zoom = currentScale;
+            e.preventDefault();
+          } else if (isPanning && e.pointerId === lastPointerId) {
+            const dx = e.clientX - panStart.x;
+            const dy = e.clientY - panStart.y;
+            activeWrap.scrollLeft = scrollStart.left - dx;
+            activeWrap.scrollTop = scrollStart.top - dy;
+            e.preventDefault();
+          }
+        }
+
+        function onPointerUp(e) {
+          activePointers.delete(e.pointerId);
+          if (activePointers.size < 2) initialDistance = 0;
+          if (activePointers.size === 0) {
+            isPanning = false;
+            lastPointerId = null;
+            activeWrap = null;
+          }
+        }
+
+        function dist(a, b) {
+          const dx = a.x - b.x, dy = a.y - b.y;
+          return Math.sqrt(dx * dx + dy * dy);
+        }
+      }
+    })();
+
+    function openReportModal() {
+      document.getElementById('reportModal').classList.add('show');
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (data.error) { alert(data.error); return; }
+          const sel = document.getElementById('reportPainter');
+          while (sel.options.length > 0) sel.remove(0);
+          if (!data.painters || data.painters.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = ''; opt.textContent = '— нет данных —';
+            sel.appendChild(opt);
+          } else {
+            data.painters.forEach(p => {
+              const opt = document.createElement('option');
+              opt.value = p; opt.textContent = p;
+              sel.appendChild(opt);
+            });
+          }
+        })
+        .getPaintersList(TOKEN);
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          if (data.error) { alert(data.error); return; }
+          const sel = document.getElementById('reportWeek');
+          while (sel.options.length > 0) sel.remove(0);
+          if (!data.weeks || data.weeks.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = ''; opt.textContent = '— нет данных —';
+            sel.appendChild(opt);
+          } else {
+            data.weeks.forEach(w => {
+              const opt = document.createElement('option');
+              opt.value = w; opt.textContent = 'Неделя ' + w;
+              sel.appendChild(opt);
+            });
+          }
+        })
+        .getWeeksList(TOKEN);
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.remove('show');
+      document.getElementById('reportResult').innerHTML = '<div class="salary-empty">Выберите сотрудника и неделю</div>';
+    }
+
+    function loadReportSummary() {
+      const painter = document.getElementById('reportPainter').value;
+      const week = document.getElementById('reportWeek').value;
+      const result = document.getElementById('reportResult');
+
+      if (!painter || !week) {
+        result.innerHTML = '<div class="salary-empty">Выберите сотрудника и неделю</div>';
+        return;
+      }
+
+      result.innerHTML = '<div class="salary-empty">Загрузка...</div>';
+
+      google.script.run
+        .withSuccessHandler(renderReportSummary)
+        .withFailureHandler(err => {
+          result.innerHTML = '<div class="salary-empty error">Ошибка: ' + err.message + '</div>';
+        })
+        .getPainterWeekSummary(TOKEN, painter, week);
+    }
+
+    function renderReportSummary(data) {
+      const result = document.getElementById('reportResult');
+
+      if (!data) { result.innerHTML = '<div class="salary-empty error">Пустой ответ</div>'; return; }
+      if (data.error) { result.innerHTML = '<div class="salary-empty error">' + data.error + '</div>'; return; }
+      if (!data.items || data.items.length === 0) {
+        result.innerHTML = '<div class="salary-empty">Нет записей за эту неделю</div>';
+        return;
+      }
+
+      let html = '<div class="summary-header">';
+      html += '<div class="name">' + data.name + '</div>';
+      html += '<div class="week">Неделя ' + data.week + ' · записей: ' + data.items.length + '</div>';
+      html += '</div>';
+
+      html += '<div class="salary-table-wrap"><table class="salary-table"><thead><tr>';
+      html += '<th>Дата</th><th>Заказ</th><th>Поз.</th><th>Профиль</th><th>Слой</th><th>Способ</th><th>ЛКМ</th><th class="num">Кол-во</th><th class="num">Сумма</th>';
+      html += '</tr></thead><tbody>';
+
+      data.items.forEach(item => {
+        const qty = item.m2 ? item.m2 + ' м²' : (item.mp ? item.mp + ' м/п' : '');
+        html += '<tr>';
+        html += '<td>' + item.date + '</td>';
+        html += '<td>' + item.order + '</td>';
+        html += '<td>' + item.position + '</td>';
+        html += '<td>' + item.profile + '</td>';
+        html += '<td>' + item.sloy + '</td>';
+        html += '<td>' + item.sposob + '</td>';
+        html += '<td>' + item.paint + '</td>';
+        html += '<td class="num">' + qty + '</td>';
+        html += '<td class="num sum">' + fmt(item.total) + '</td>';
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div>';
+      html += '<div class="salary-summary"><span>ИТОГО за неделю:</span><span>' + fmt(data.total) + '</span></div>';
+
+      lastReportHtml = html;
+      result.innerHTML = html;
+    }
+
+    function printReport() {
+      if (!lastReportHtml) return;
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Отчёт</title>
+            <style>
+              @page { size: A4 landscape; margin: 8mm; }
+              body { font-family: sans-serif; font-size: 8.5px; padding: 0; margin: 0; color: #000; }
+              .summary-header { margin-bottom: 8px; border-bottom: 1px solid #000; padding-bottom: 4px; }
+              .name { font-size: 12px; font-weight: bold; }
+              .week { font-size: 10px; color: #444; }
+              table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+              th, td { border: 1px solid #aaa; padding: 2px 3px; text-align: left; word-break: break-word; vertical-align: top; }
+              th { background: #eee; font-size: 8px; text-transform: uppercase; }
+              .num { text-align: right; }
+              .sum { font-weight: bold; }
+              .salary-summary { margin-top: 8px; text-align: right; font-weight: bold; font-size: 11px; border-top: 1px solid #000; padding-top: 4px; }
+            </style>
+          </head>
+          <body>
+            ${lastReportHtml}
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 250);
+    }
+
+    function openM2StatsModal() {
+      document.getElementById('m2StatsModal').classList.add('show');
+      google.script.run.withSuccessHandler(function(data) {
+        const sel = document.getElementById('m2WeekSelect');
+        while (sel.options.length > 0) sel.remove(0);
+        (data.weeks || []).forEach(w => {
+          const opt = document.createElement('option');
+          opt.value = w; opt.textContent = 'Неделя ' + w;
+          sel.appendChild(opt);
+        });
+      }).getWeeksList(TOKEN);
+    }
+
+    function closeM2StatsModal() {
+      document.getElementById('m2StatsModal').classList.remove('show');
+      document.getElementById('m2StatsResult').innerHTML = '<div class="salary-empty">Выберите период</div>';
+    }
+
+    function switchM2Mode(mode) {
+      document.getElementById('m2TabWeek').classList.toggle('active', mode === 'week');
+      document.getElementById('m2TabRange').classList.toggle('active', mode === 'range');
+      document.getElementById('m2TabAll').classList.toggle('active', mode === 'all');
+      document.getElementById('m2FilterWeek').classList.toggle('hidden', mode !== 'week');
+      document.getElementById('m2FilterRange').classList.toggle('hidden', mode !== 'range');
+      document.getElementById('m2FilterAll').classList.toggle('hidden', mode !== 'all');
+    }
+
+    function loadM2Stats(mode) {
+      const result = document.getElementById('m2StatsResult');
+      result.innerHTML = '<div class="salary-empty">Загрузка...</div>';
+      const week = document.getElementById('m2WeekSelect').value;
+      const dateFrom = document.getElementById('m2DateFrom').value;
+      const dateTo = document.getElementById('m2DateTo').value;
+
+      let targetName = '';
+      if (IS_BRIGADIER) {
+        const sel = (mode === 'week') ? document.getElementById('m2Painter')
+                  : (mode === 'range') ? document.getElementById('m2PainterRange')
+                  : document.getElementById('m2PainterAll');
+        targetName = sel ? sel.value : '';
+      }
+
+      if (mode === 'week' && !week) { result.innerHTML = '<div class="salary-empty">Выберите неделю</div>'; return; }
+      if (mode === 'range' && (!dateFrom || !dateTo)) { result.innerHTML = '<div class="salary-empty">Укажите даты</div>'; return; }
+
+      google.script.run
+        .withSuccessHandler(renderM2Stats)
+        .withFailureHandler(err => { result.innerHTML = '<div class="salary-empty error">Ошибка: ' + err.message + '</div>'; })
+        .getM2Stats(TOKEN, targetName, mode, week, dateFrom, dateTo);
+    }
+
+    function renderM2Stats(data) {
+      const result = document.getElementById('m2StatsResult');
+      if (!data || data.error) { result.innerHTML = '<div class="salary-empty error">' + ((data && data.error) || 'Ошибка') + '</div>'; return; }
+      if (!data.stats || data.stats.length === 0) { result.innerHTML = '<div class="salary-empty">Нет данных</div>'; return; }
+      let html = '<div class="salary-table-wrap"><table class="salary-table"><thead><tr>';
+      html += '<th>Сотрудник</th><th class="num">м² (слои)</th><th class="num">Операций</th><th class="num">Дней</th><th class="num">Среднее/день</th>';
+      html += '</tr></thead><tbody>';
+      data.stats.forEach(s => {
+        html += '<tr>';
+        html += '<td>' + s.executor + '</td>';
+        html += '<td class="num">' + fmtNum(s.m2) + '</td>';
+        html += '<td class="num">' + s.count + '</td>';
+        html += '<td class="num">' + (s.days || 0) + '</td>';
+        html += '<td class="num">' + (s.avgPerDay ? fmtNum(s.avgPerDay) : '—') + '</td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<div class="salary-summary"><span>ИТОГО:</span><span>' + fmtNum(data.total) + ' м²</span></div>';
+      result.innerHTML = html;
+    }
+
+    function openSampleModal() {
+      document.getElementById('sampleModal').classList.add('show');
+      document.getElementById('sampleOrderInput').value = '';
+      document.getElementById('sampleResult').innerHTML = '';
+      setTimeout(function() { document.getElementById('sampleOrderInput').focus(); }, 100);
+    }
+
+    function closeSampleModal() {
+      document.getElementById('sampleModal').classList.remove('show');
+    }
+
+    function checkSample() {
+      const order = document.getElementById('sampleOrderInput').value.trim();
+      const result = document.getElementById('sampleResult');
+      if (!order) {
+        result.innerHTML = '<div class="salary-empty">Укажите номер заказа</div>';
+        return;
+      }
+      result.innerHTML = '<div class="salary-empty">Проверка...</div>';
+
+      google.script.run
+        .withSuccessHandler(function(r) {
+          if (!r) { result.innerHTML = '<div class="salary-empty error">Пустой ответ</div>'; return; }
+          if (r.error) { result.innerHTML = '<div class="salary-empty error">' + r.error + '</div>'; return; }
+
+          if (r.hasSample) {
+            result.innerHTML =
+              '<div class="summary-header" style="background:#f3e8fd">' +
+                '<div class="name" style="color:#6a1b9a">✅ Образец есть</div>' +
+                '<div class="week">Заказ ' + order + '</div>' +
+              '</div>' +
+              '<div style="padding:12px;background:#fafbfc;border-radius:8px;font-size:15px">' +
+                '<b>Образец:</b> ' + (r.info || '—') +
+              '</div>';
+          } else {
+            result.innerHTML =
+              '<div class="summary-header" style="background:#fce8e6">' +
+                '<div class="name" style="color:#c5221f">❌ Без образца</div>' +
+                '<div class="week">Заказ ' + order + '</div>' +
+              '</div>' +
+              (r.message ? '<div style="padding:12px;color:#666;font-size:14px">' + r.message + '</div>' : '');
+          }
+        })
+        .withFailureHandler(function(err) {
+          result.innerHTML = '<div class="salary-empty error">Ошибка: ' + (err && err.message ? err.message : String(err)) + '</div>';
+        })
+        .getOrderSample(TOKEN, order);
+    }
+
+    document.getElementById('salaryModal').addEventListener('click', function(e) { if (e.target === this) closeSalaryModal(); });
+    document.getElementById('reportModal').addEventListener('click', function(e) { if (e.target === this) closeReportModal(); });
+    document.getElementById('sampleModal').addEventListener('click', function(e) { if (e.target === this) closeSampleModal(); });
+    document.getElementById('m2StatsModal').addEventListener('click', function(e) { if (e.target === this) closeM2StatsModal(); });
+
+    function toggleMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('mainMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+    function closeMenu() {
+      const menu = document.getElementById('mainMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('mainMenu');
+      const wrap = document.querySelector('.menu-wrap');
+      if (menu && !menu.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    // ============================================================
+// Принудительный пересчёт layout после закрытия клавиатуры (Android)
+// ============================================================
+(function fixAndroidKeyboardOffset() {
+  let lastFocusOut = 0;
+
+  document.addEventListener('focusout', function(e) {
+    if (!e.target || !e.target.matches) return;
+    if (!e.target.matches('input, textarea, select')) return;
+
+    const now = Date.now();
+    // Не срабатывать чаще, чем раз в 300 мс
+    if (now - lastFocusOut < 300) return;
+    lastFocusOut = now;
+
+    // Несколько попыток с разными задержками — чтобы поймать момент,
+    // когда Android «досчитает» клавиатуру
+    [100, 300, 600, 1000].forEach(function(delay) {
+      setTimeout(function() {
+        // 1. Принудительный reflow
+        const body = document.body;
+        const h = body.style.height;
+        body.style.height = 'auto';
+        void body.offsetHeight;
+        body.style.height = h;
+
+        // 2. «Дрожалка» скролла
+        const y = window.scrollY;
+        window.scrollTo(0, y + 1);
+        window.scrollTo(0, y);
+
+        // 3. Если visualViewport «застрял» — сообщаем resize
+        if (window.visualViewport) {
+          try { window.dispatchEvent(new Event('resize')); } catch (err) {}
+        }
+      }, delay);
+    });
+  });
+})();
+  </script>
+</body>
+</html>
